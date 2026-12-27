@@ -1,5 +1,5 @@
 /**
- * Public library exports for @your-npm-username/reroute.
+ * Public library exports for @adityars/reroute.
  */
 export * from "./core/index.js";
 export * from "./adapters/types.js";

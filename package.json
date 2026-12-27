@@ -1,9 +1,17 @@
 {
-  "name": "@your-npm-username/reroute",
+  "name": "@adityars/reroute",
   "version": "0.1.0",
   "description": "Local procedural memory for coding agents. Your agent shouldn't solve the same bug twice.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adityars07/ReRoute.git"
+  },
+  "homepage": "https://github.com/adityars07/ReRoute#readme",
+  "bugs": {
+    "url": "https://github.com/adityars07/ReRoute/issues"
+  },
   "engines": {
     "node": ">=22.13.0"
   },
@@ -54,7 +62,7 @@
     "eslint": "^9.21.0",
     "typescript": "^5.8.2",
     "typescript-eslint": "^8.26.0",
-    "vitest": "^3.0.7"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
