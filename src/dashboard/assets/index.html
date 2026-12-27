@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ReRoute — Local Procedural Memory</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <h1>ReRoute</h1>
+        <span class="tagline">Local procedural memory · 127.0.0.1 only</span>
+      </div>
+      <div class="actions">
+        <a class="btn btn-ghost" href="/api/export" download="reroute-export.json">Export JSON</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="stats-grid" id="stats-grid">
+        <div class="stat-card"><span class="label">Total routes</span><strong id="stat-total">0</strong></div>
+        <div class="stat-card"><span class="label">Verified</span><strong id="stat-verified" class="accent-ok">0</strong></div>
+        <div class="stat-card"><span class="label">Unverified</span><strong id="stat-unverified" class="accent-warn">0</strong></div>
+        <div class="stat-card"><span class="label">Est. tool calls saved</span><strong id="stat-saved" class="accent-info">0</strong></div>
+      </section>
+
+      <section class="toolbar">
+        <input id="search-input" type="search" placeholder="Search routes, errors, file paths…" autocomplete="off" />
+        <select id="status-filter">
+          <option value="">All statuses</option>
+          <option value="verified">Verified</option>
+          <option value="unverified">Unverified</option>
+          <option value="stale">Stale</option>
+        </select>
+      </section>
+
+      <div class="split">
+        <section class="route-list" id="route-list"></section>
+        <section class="route-detail" id="route-detail">
+          <p class="muted">Select a route to inspect its redacted steps and outcome history.</p>
+        </section>
+      </div>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

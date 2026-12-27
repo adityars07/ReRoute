@@ -1,0 +1,102 @@
+{
+  "routes": [
+    {
+      "id": "r_fts5_syntax",
+      "title": "Fix SQLite FTS5 syntax error on punctuation in search queries",
+      "problemSummary": "Quotes, colons, and hyphens in user queries cause FTS5 MATCH syntax failures",
+      "errorSignature": "Error: fts5: syntax error near ':'",
+      "steps": [
+        { "kind": "edit", "target": "src/core/matching/keyword.ts", "summary": "strip operators and quote sanitized tokens" },
+        { "kind": "test", "target": "vitest run", "summary": "passed", "exitStatus": 0 }
+      ]
+    },
+    {
+      "id": "r_win_exe_spawn",
+      "title": "Fix Windows spawn failure for executable paths containing spaces",
+      "problemSummary": "spawn with shell: true fails on C:\\Program Files\\nodejs\\node.exe",
+      "errorSignature": "'C:\\Program' is not recognized as an internal or external command",
+      "steps": [
+        { "kind": "edit", "target": "src/cli/commands/run.ts", "summary": "only enable cmd.exe shell for bare shim names" },
+        { "kind": "test", "target": "vitest run", "summary": "passed", "exitStatus": 0 }
+      ]
+    },
+    {
+      "id": "r_esm_nodenext",
+      "title": "Fix ERR_MODULE_NOT_FOUND with TypeScript NodeNext ESM imports",
+      "problemSummary": "Relative TypeScript imports omit .js extension under moduleResolution NodeNext",
+      "errorSignature": "ERR_MODULE_NOT_FOUND: Cannot find module './foo'",
+      "steps": [
+        { "kind": "edit", "target": "src/index.ts", "summary": "append .js extension to relative imports" },
+        { "kind": "test", "target": "npm test", "summary": "passed", "exitStatus": 0 }
+      ]
+    },
+    {
+      "id": "r_oauth_race",
+      "title": "Prevent concurrent OAuth refresh token rotation race",
+      "problemSummary": "Parallel API requests refresh expired JWT simultaneously and invalidate token",
+      "errorSignature": "401 Unauthorized: invalid_grant refresh token already used",
+      "steps": [
+        { "kind": "edit", "target": "src/auth/refresh.ts", "summary": "deduplicate in-flight refresh promise" },
+        { "kind": "test", "target": "pytest tests/test_auth.py", "summary": "passed", "exitStatus": 0 }
+      ]
+    },
+    {
+      "id": "r_react_hydration",
+      "title": "Fix React hydration mismatch on localized date rendering",
+      "problemSummary": "Server UTC timezone differs from browser locale when formatting ISO dates",
+      "errorSignature": "Hydration failed because the server rendered HTML didn't match the client",
+      "steps": [
+        { "kind": "edit", "target": "src/components/DateBadge.tsx", "summary": "pin explicit timeZone UTC in Intl.DateTimeFormat" },
+        { "kind": "test", "target": "pnpm test", "summary": "passed", "exitStatus": 0 }
+      ]
+    },
+    {
+      "id": "r_pg_pool_leak",
+      "title": "Release PostgreSQL pool client on thrown query errors",
+      "problemSummary": "Pool exhausts max connections after unhandled SQL exceptions",
+      "errorSignature": "TimeoutError: timeout exceeded when trying to connect",
+      "steps": [
+        { "kind": "edit", "target": "src/db/pool.ts", "summary": "call client.release() inside finally block" },
+        { "kind": "test", "target": "go test ./...", "summary": "passed", "exitStatus": 0 }
+      ]
+    },
+    {
+      "id": "r_webhook_sig",
+      "title": "Fix Stripe webhook HMAC signature verification failure",
+      "problemSummary": "Middleware parses JSON body before HMAC check, changing whitespace",
+      "errorSignature": "SignatureVerificationError: No signatures found matching expected signature",
+      "steps": [
+        { "kind": "edit", "target": "src/routes/webhooks.ts", "summary": "pass raw Buffer body into constructEvent" },
+        { "kind": "test", "target": "cargo test", "summary": "passed", "exitStatus": 0 }
+      ]
+    },
+    {
+      "id": "r_csv_empty_header",
+      "title": "Handle empty CSV header row without crashing parser",
+      "problemSummary": "Parser indexes row[0] on empty input file without length guard",
+      "errorSignature": "TypeError: Cannot read properties of undefined (reading 'split')",
+      "steps": [
+        { "kind": "edit", "target": "src/csv-parser.ts", "summary": "return empty array when input lines are empty" },
+        { "kind": "test", "target": "vitest run", "summary": "passed", "exitStatus": 0 }
+      ]
+    }
+  ],
+  "positives": [
+    { "query": "SQLite FTS5 syntax error when query has colons and quotes", "expectedId": "r_fts5_syntax" },
+    { "query": "Windows spawn fails because Program Files path has spaces", "expectedId": "r_win_exe_spawn" },
+    { "query": "NodeNext TypeScript ESM ERR_MODULE_NOT_FOUND missing .js extension", "expectedId": "r_esm_nodenext" },
+    { "query": "Parallel requests causing OAuth refresh token 401 invalid_grant", "expectedId": "r_oauth_race" },
+    { "query": "React hydration mismatch because server UTC date differs from client", "expectedId": "r_react_hydration" },
+    { "query": "PostgreSQL connection pool timeout client not released after SQL error", "expectedId": "r_pg_pool_leak" },
+    { "query": "Stripe webhook signature verification fails on parsed JSON body", "expectedId": "r_webhook_sig" },
+    { "query": "CSV parser crashes with TypeError on empty header row", "expectedId": "r_csv_empty_header" }
+  ],
+  "negatives": [
+    { "query": "Configure Kubernetes ingress TLS certificate rotation with cert-manager" },
+    { "query": "Terraform AWS VPC subnet peering CIDR overlap conflict" },
+    { "query": "CSS grid auto-fit minmax responsive image gallery layout" },
+    { "query": "Tune JVM G1GC garbage collector pause time target" },
+    { "query": "Upgrade Helm chart Redis sentinel quorum settings" },
+    { "query": "Add dark mode toggle button using CSS custom properties" }
+  ]
+}
