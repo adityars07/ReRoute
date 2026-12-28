@@ -16,7 +16,7 @@
     "node": ">=22.13.0"
   },
   "bin": {
-    "reroute": "./dist/cli/index.js"
+    "reroute": "dist/cli/index.js"
   },
   "exports": {
     ".": {
