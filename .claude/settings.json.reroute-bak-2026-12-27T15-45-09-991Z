@@ -1,0 +1,72 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/Users/Aditya RS/AppData/Roaming/npm/node_modules/@your-npm-username/reroute/dist/cli/index.js\" hook claude-code UserPromptSubmit",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/Users/Aditya RS/AppData/Roaming/npm/node_modules/@your-npm-username/reroute/dist/cli/index.js\" hook claude-code PostToolUse",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/Users/Aditya RS/AppData/Roaming/npm/node_modules/@your-npm-username/reroute/dist/cli/index.js\" hook claude-code PostToolUse",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/Users/Aditya RS/AppData/Roaming/npm/node_modules/@your-npm-username/reroute/dist/cli/index.js\" hook claude-code PostToolUse",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/Users/Aditya RS/AppData/Roaming/npm/node_modules/@your-npm-username/reroute/dist/cli/index.js\" hook claude-code PostToolUseFailure",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"C:/Users/Aditya RS/AppData/Roaming/npm/node_modules/@your-npm-username/reroute/dist/cli/index.js\" hook claude-code Stop",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
