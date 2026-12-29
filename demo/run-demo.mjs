@@ -8,7 +8,7 @@ import {
   RouteRepository,
   SessionRepository,
   openDatabase,
-} from "../dist/index.js";
+} from "../packages/core/dist/index.js";
 
 const tmpHome = mkdtempSync(path.join(os.tmpdir(), "reroute-demo-"));
 const dbPath = path.join(tmpHome, "reroute.db");
