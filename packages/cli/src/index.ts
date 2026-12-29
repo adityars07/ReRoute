@@ -22,6 +22,7 @@ import {
   getConfigPath,
   getDataDir,
   getDbPath,
+  getGlobalDbPath,
   importExportBundle,
   loadConfig,
   normalizeRelativePath,
@@ -34,6 +35,10 @@ import { Command } from "commander";
 import { printJson, printMatches, printRouteDetail, printRouteList } from "./output.js";
 
 const VERSION = "0.2.0";
+
+function openStore(cwd: string, isGlobal: boolean) {
+  return isGlobal ? openDatabase({ dbPath: getGlobalDbPath() }) : openDatabase({ cwd });
+}
 
 function resolveCommandPrefix(): string {
   const entry = process.argv[1];
@@ -208,15 +213,16 @@ export function buildProgram(): Command {
     .description("List saved routes")
     .option("--status <status>", "Filter by verified, unverified, or stale")
     .option("--repo", "Filter to current repository key", false)
+    .option("--global", "Read from the shared user-level store (~/.reroute)", false)
     .option("--limit <n>", "Maximum routes to display", "50")
     .option("--json", "Output JSON", false)
-    .action((opts: { status?: string; repo: boolean; limit: string; json: boolean }) => {
+    .action((opts: { status?: string; repo: boolean; global: boolean; limit: string; json: boolean }) => {
       const valid = new Set<RouteStatus>(["verified", "unverified", "stale"]);
       if (opts.status && !valid.has(opts.status as RouteStatus)) {
         throw new ReRouteError("INVALID_STATUS", "Status must be verified, unverified, or stale.");
       }
       const cwd = process.cwd();
-      const { db, close } = openDatabase({ cwd });
+      const { db, close } = openStore(cwd, opts.global);
       try {
         const repo = new RouteRepository(db);
         const routes = repo.list({
@@ -235,9 +241,10 @@ export function buildProgram(): Command {
     .command("show")
     .description("Show details and steps for a route")
     .argument("<id>", "Route ID or unique prefix")
+    .option("--global", "Read from the shared user-level store (~/.reroute)", false)
     .option("--json", "Output JSON", false)
-    .action((id: string, opts: { json: boolean }) => {
-      const { db, close } = openDatabase({ cwd: process.cwd() });
+    .action((id: string, opts: { global: boolean; json: boolean }) => {
+      const { db, close } = openStore(process.cwd(), opts.global);
       try {
         const repo = new RouteRepository(db);
         const route = repo.getByPrefix(id);
@@ -255,13 +262,13 @@ export function buildProgram(): Command {
     .argument("<query...>", "Search query or error description")
     .option("--limit <n>", "Maximum results")
     .option("--min-score <score>", "Minimum relevance score (0-1)")
-    .option("--global", "Disable repo-local ranking boost", false)
+    .option("--global", "Search the shared user-level store (~/.reroute)", false)
     .option("--json", "Output JSON", false)
     .action((queryParts: string[], opts: { limit?: string; minScore?: string; global: boolean; json: boolean }) => {
       const cwd = process.cwd();
       const config = loadConfig(cwd);
       const query = queryParts.join(" ").trim();
-      const { db, close } = openDatabase({ cwd });
+      const { db, close } = openStore(cwd, opts.global);
       try {
         const repo = new RouteRepository(db);
         const matcher = new RouteMatcher(repo, config);
@@ -287,7 +294,7 @@ export function buildProgram(): Command {
     .option("--test <label>", "Redacted test command label (never executed)")
     .option("--file <path>", "Edited file path (repeatable)", collectOption, [])
     .option("--step <note>", "Step note (repeatable)", collectOption, [])
-    .option("--global", "Save with global repoKey", false)
+    .option("--global", "Save to the shared user-level store (~/.reroute)", false)
     .option("--json", "Output JSON", false)
     .action(
       (opts: {
@@ -313,7 +320,7 @@ export function buildProgram(): Command {
           steps.push({ kind: "test", target: opts.test, summary: `test label: ${opts.test}`, exitStatus: null });
         }
 
-        const { db, close } = openDatabase({ cwd });
+        const { db, close } = openStore(cwd, opts.global);
         try {
           const repo = new RouteRepository(db);
           const route = repo.create({
@@ -342,13 +349,14 @@ export function buildProgram(): Command {
     .command("forget")
     .description("Delete a saved route (or all routes with --all --yes)")
     .argument("[id]", "Route ID or unique prefix")
+    .option("--global", "Delete from the shared user-level store (~/.reroute)", false)
     .option("--all", "Delete all routes", false)
     .option("--yes", "Confirm deleting all routes", false)
-    .action((id: string | undefined, opts: { all: boolean; yes: boolean }) => {
+    .action((id: string | undefined, opts: { global: boolean; all: boolean; yes: boolean }) => {
       if (!opts.all && !id) {
         throw new ReRouteError("MISSING_ARG", "Usage: reroute forget <id> | --all --yes");
       }
-      const { db, close } = openDatabase({ cwd: process.cwd() });
+      const { db, close } = openStore(process.cwd(), opts.global);
       try {
         const repo = new RouteRepository(db);
         if (opts.all) {
@@ -429,10 +437,11 @@ export function buildProgram(): Command {
     .command("stats")
     .description("Show route counts, outcomes, and estimated tool calls saved")
     .option("--repo", "Scope to current repository", false)
+    .option("--global", "Read from the shared user-level store (~/.reroute)", false)
     .option("--json", "Output JSON", false)
-    .action((opts: { repo: boolean; json: boolean }) => {
+    .action((opts: { repo: boolean; global: boolean; json: boolean }) => {
       const cwd = process.cwd();
-      const { db, close } = openDatabase({ cwd });
+      const { db, close } = openStore(cwd, opts.global);
       try {
         const repo = new RouteRepository(db);
         const stats = repo.getStats(opts.repo ? computeRepoKey(cwd) : undefined);

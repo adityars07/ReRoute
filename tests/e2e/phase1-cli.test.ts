@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -82,5 +82,47 @@ describe("Phase 1 bundled CLI & Claude Code hook e2e", () => {
     expect(recall.stdout).not.toContain("HIDE_ME");
 
     expect(runCli(["hook", "claude-code", "UserPromptSubmit"], homeDir, workDir, "{bad").status).toBe(0);
+  });
+
+  it("shares --global routes across separate git checkouts via ~/.reroute", () => {
+    const userHome = mkdtempSync(path.join(os.tmpdir(), "reroute-user-home-"));
+    const repoA = mkdtempSync(path.join(os.tmpdir(), "reroute-repo-a-"));
+    const repoB = mkdtempSync(path.join(os.tmpdir(), "reroute-repo-b-"));
+    mkdirSync(path.join(repoA, ".git"));
+    mkdirSync(path.join(repoB, ".git"));
+
+    const env = { ...process.env, HOME: userHome, USERPROFILE: userHome };
+    delete env["REROUTE_HOME"];
+
+    const runWithUserHome = (args: string[], cwd: string) =>
+      spawnSync(process.execPath, [CLI_BIN, ...args], { cwd, env, encoding: "utf8" });
+
+    try {
+      const saved = runWithUserHome(
+        ["save", "--global", "--title", "Fix shared TLS certificate error", "--step", "update CA bundle", "--json"],
+        repoA,
+      );
+      expect(saved.status).toBe(0);
+      const route = JSON.parse(saved.stdout) as { id: string; repoKey: string; status: string };
+      expect(route.repoKey).toBe("global");
+      expect(route.status).toBe("unverified");
+      expect(existsSync(path.join(repoA, ".reroute", "reroute.db"))).toBe(false);
+      expect(existsSync(path.join(userHome, ".reroute", "reroute.db"))).toBe(true);
+
+      const hitFromB = runWithUserHome(["search", "--global", "shared TLS certificate error", "--json"], repoB);
+      expect(hitFromB.status).toBe(0);
+      expect(JSON.parse(hitFromB.stdout) as Array<{ route: { id: string } }>).toMatchObject([
+        { route: { id: route.id } },
+      ]);
+
+      expect(runWithUserHome(["list", "--global"], repoB).stdout).toContain(route.id);
+      expect(runWithUserHome(["show", "--global", route.id], repoB).stdout).toContain("update CA bundle");
+      expect(runWithUserHome(["forget", "--global", route.id], repoB).status).toBe(0);
+      expect(runWithUserHome(["search", "--global", "shared TLS certificate error", "--json"], repoB).stdout.trim()).toBe("[]");
+    } finally {
+      rmSync(userHome, { recursive: true, force: true });
+      rmSync(repoA, { recursive: true, force: true });
+      rmSync(repoB, { recursive: true, force: true });
+    }
   });
 });

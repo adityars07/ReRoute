@@ -24,6 +24,8 @@ export {
   getConfigPath,
   getDataDir,
   getDbPath,
+  getGlobalDataDir,
+  getGlobalDbPath,
   normalizeRelativePath,
 } from "./paths.js";
 export {

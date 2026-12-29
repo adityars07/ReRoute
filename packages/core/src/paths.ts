@@ -30,6 +30,22 @@ export function findRepoRoot(cwd: string): string {
 }
 
 /**
+ * Resolve ReRoute's shared user-level `.reroute/` directory (`~/.reroute`).
+ * Still honours REROUTE_HOME so tests and custom installs remain isolated.
+ */
+export function getGlobalDataDir(env: NodeJS.ProcessEnv = process.env): string {
+  const override = env["REROUTE_HOME"]?.trim();
+  if (override) {
+    return path.resolve(override);
+  }
+  return path.join(os.homedir(), ".reroute");
+}
+
+export function getGlobalDbPath(env: NodeJS.ProcessEnv = process.env): string {
+  return path.join(getGlobalDataDir(env), "reroute.db");
+}
+
+/**
  * Resolve ReRoute's `.reroute/` data directory across Linux, macOS, and Windows:
  *   1. REROUTE_HOME env override (used for isolation and tests)
  *   2. `<git-root>/.reroute` when inside a git repository
