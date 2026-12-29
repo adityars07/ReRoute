@@ -1,11 +1,15 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.2.0 (unreleased — `feat/monorepo`)
 
-- Initial release of ReRoute — local procedural memory for coding agents.
-- Core engine (`src/core/`): SQLite (`node:sqlite`) + FTS5 storage, migrations, secret redaction, strict real-test detector, verify-after-edit capture engine, hybrid keyword/trigram/optional-embedding matcher, safe JSON export/import.
-- CLI (`reroute`): `init`, `doctor`, `list`, `show`, `search`, `save`, `forget`, `export`, `import`, `stats`, `run -- <command>`, `mcp`, `ui`, `hook`.
-- MCP server over stdio: `recall_route`, `save_route` (always unverified), `record_outcome`.
-- Adapters (fixture-tested; not yet live-tested): Claude Code, OpenAI Codex CLI, Cursor, GitHub Copilot CLI, Gemini CLI, OpenCode.
-- Local-only offline web dashboard (`127.0.0.1`) with CSP headers and CSRF-guarded deletion.
-- Benchmark harness, GitHub Actions CI matrix (Linux/macOS/Windows), demo script, and docs.
+- Migrated to **pnpm workspaces** monorepo: `packages/core`, `packages/adapters`, `packages/mcp`, `packages/cli`, `apps/dashboard`, `apps/web`.
+- Switched storage to **`better-sqlite3`** + FTS5 (eliminating Node `ExperimentalWarning`) with **Zod** validation.
+- Switched default data directory to **`.reroute/`** (git root `.reroute/`, falling back to `~/.reroute/`, overridable via `REROUTE_HOME`).
+- Migrated CLI to **Commander** and bundled `@adityars/reroute` + built React dashboard via **tsup**.
+- Built **Hono** localhost-only API + **React/Vite/Tailwind CSS v4** dashboard (Saved Routes, Route Detail, Agents, Docs, Settings) with black/`#5eead4` teal/amber design system.
+- Built **apps/web** landing page and documentation site with honest support matrix.
+- Added Playwright E2E configuration and smoke specs.
+
+## 0.1.0 (staged on npm)
+
+- Initial single-package implementation with core, CLI, MCP server, 6 fixture-tested adapters, offline dashboard, benchmarks, demo, CI, and npm Trusted Publishing (`release.yml`).
