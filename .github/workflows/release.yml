@@ -30,6 +30,6 @@ jobs:
       - run: pnpm run build
       - run: pnpm test
       - run: pnpm run bench
-      - name: Publish @adityars/reroute via Trusted Publishing
+      - name: Stage @adityars/reroute for approval via Trusted Publishing
         working-directory: packages/cli
-        run: npm publish --provenance --access public
+        run: npm stage publish --provenance --access public
