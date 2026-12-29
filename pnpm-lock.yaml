@@ -11,6 +11,9 @@ importers:
       '@eslint/js':
         specifier: ^9.21.0
         version: 9.39.5
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.32.3
+        version: 1.32.3(zod@4.6.7)
       '@playwright/test':
         specifier: ^1.52.0
         version: 1.66.1
@@ -668,12 +671,6 @@ packages:
     engines: {node: '>=18.14.1'}
     peerDependencies:
       hono: ^4
-
-  '@hono/node-server@2.2.0':
-    resolution: {integrity: sha512-eRiJ2DMgLE5RPSUmU/MApJpXf5TqK3RnGdqXldPExzX/90FdXN4o92r4TDSXowMSEJ6HSNJB6XfBiuiGsqdP4g==}
-    engines: {node: '>=22.12.0'}
-    peerDependencies:
-      hono: ^4 || ^5.0.0-0
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2843,10 +2840,6 @@ snapshots:
     dependencies:
       hono: 4.13.28
 
-  '@hono/node-server@2.2.0(hono@4.13.28)':
-    dependencies:
-      hono: 4.13.28
-
   '@humanfs/core@0.19.2':
     dependencies:
       '@humanfs/types': 0.15.0
@@ -2886,7 +2879,7 @@ snapshots:
 
   '@modelcontextprotocol/sdk@1.32.3(zod@4.6.7)':
     dependencies:
-      '@hono/node-server': 2.2.0(hono@4.13.28)
+      '@hono/node-server': 1.19.20(hono@4.13.28)
       ajv: 8.21.0
       ajv-formats: 3.0.1(ajv@8.21.0)
       content-type: 1.0.5
