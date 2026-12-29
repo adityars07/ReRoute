@@ -7,7 +7,7 @@ import {
   RouteMatcher,
   RouteRepository,
   openDatabase,
-} from "../dist/index.js";
+} from "../packages/core/dist/index.js";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const corpus = JSON.parse(readFileSync(path.join(DIR, "corpus.json"), "utf8"));
