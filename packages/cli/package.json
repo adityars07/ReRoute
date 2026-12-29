@@ -6,7 +6,8 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/adityars07/ReRoute.git"
+    "url": "git+https://github.com/adityars07/ReRoute.git",
+    "directory": "packages/cli"
   },
   "homepage": "https://github.com/adityars07/ReRoute#readme",
   "bugs": {
@@ -24,7 +25,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsup && node -e \"import('node:fs').then(fs => fs.cpSync('../../apps/dashboard/dist/client', 'dist/dashboard', { recursive: true }))\"",
+    "build": "tsup && node -e \"import('node:fs').then(fs => { fs.cpSync('../../apps/dashboard/dist/client', 'dist/dashboard', { recursive: true }); fs.copyFileSync('../../README.md', 'README.md'); fs.copyFileSync('../../LICENSE', 'LICENSE'); })\"",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

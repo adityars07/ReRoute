@@ -11,3 +11,5 @@ coverage/
 Thumbs.db
 test-results/
 playwright-report/
+packages/cli/README.md
+packages/cli/LICENSE
