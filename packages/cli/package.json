@@ -1,0 +1,47 @@
+{
+  "name": "@adityars/reroute",
+  "version": "0.2.0",
+  "description": "Local procedural memory for coding agents. Your agent shouldn't solve the same bug twice.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adityars07/ReRoute.git"
+  },
+  "homepage": "https://github.com/adityars07/ReRoute#readme",
+  "bugs": {
+    "url": "https://github.com/adityars07/ReRoute/issues"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "reroute": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup && node -e \"import('node:fs').then(fs => fs.cpSync('../../apps/dashboard/dist/client', 'dist/dashboard', { recursive: true }))\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "better-sqlite3": "^11.10.0",
+    "commander": "^13.1.0",
+    "hono": "^4.7.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@reroute/adapters": "workspace:*",
+    "@reroute/core": "workspace:*",
+    "@reroute/dashboard": "workspace:*",
+    "@reroute/mcp": "workspace:*",
+    "@types/node": "^22.13.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.2"
+  }
+}

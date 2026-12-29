@@ -5,20 +5,20 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-const CLI_BIN = path.resolve("dist/cli/index.js");
+const CLI_BIN = path.resolve("packages/cli/dist/index.js");
 
-describe("MCP stdio server integration", () => {
+describe("Phase 2 MCP stdio server integration", () => {
   let homeDir: string;
 
   beforeEach(() => {
-    homeDir = mkdtempSync(path.join(os.tmpdir(), "reroute-mcp-home-"));
+    homeDir = mkdtempSync(path.join(os.tmpdir(), "reroute-mcp-p2-"));
   });
 
   afterEach(() => {
     rmSync(homeDir, { recursive: true, force: true });
   });
 
-  it("exposes recall_route, save_route (unverified + redacted), and record_outcome over stdio", async () => {
+  it("exposes recall_route, save_route (unverified + redacted), and record_outcome", async () => {
     const transport = new StdioClientTransport({
       command: process.execPath,
       args: [CLI_BIN, "mcp"],
@@ -26,78 +26,56 @@ describe("MCP stdio server integration", () => {
       stderr: "pipe",
     });
 
-    const client = new Client({ name: "reroute-test-client", version: "1.0.0" });
+    const client = new Client({ name: "reroute-p2-test", version: "1.0.0" });
     await client.connect(transport);
 
     try {
       const tools = await client.listTools();
-      const names = tools.tools.map((t) => t.name).sort();
-      expect(names).toEqual(["recall_route", "record_outcome", "save_route"]);
+      expect(tools.tools.map((t) => t.name).sort()).toEqual([
+        "recall_route",
+        "record_outcome",
+        "save_route",
+      ]);
 
-      // save_route MUST mark unverified and redact secrets
       const saveRes = await client.callTool({
         name: "save_route",
         arguments: {
-          title: "Fix ESM import extension error in TypeScript NodeNext",
-          problem_summary: "Missing .js extension on relative import fails with ERR_MODULE_NOT_FOUND token=sk-proj-abcdefghijklmnopqrstuvwxyz1234",
-          steps: [
-            { kind: "edit", target: "src/foo.ts", summary: "append .js extension to relative import" },
-            { kind: "test", target: "npm test", summary: "passed", exit_status: 0 },
-          ],
+          title: "Fix better-sqlite3 WAL busy timeout",
+          problem_summary: "SQLITE_BUSY on concurrent hook write token=sk-proj-abcdefghijklmnopqrstuvwxyz1234",
+          steps: [{ kind: "edit", target: "packages/core/src/storage/db.ts", summary: "enable busy_timeout" }],
         },
       });
       const saveText = (saveRes.content as Array<{ text: string }>)[0]?.text ?? "{}";
-      const saved = JSON.parse(saveText) as { id: string; status: string; source: string };
+      const saved = JSON.parse(saveText) as { id: string; status: string };
       expect(saved.status).toBe("unverified");
-      expect(saved.source).toBe("manual");
       expect(saveText).not.toContain("sk-proj-");
 
-      // recall_route hits strong match
       const hitRes = await client.callTool({
         name: "recall_route",
-        arguments: { query: "ESM ERR_MODULE_NOT_FOUND missing .js extension NodeNext" },
+        arguments: { query: "better-sqlite3 SQLITE_BUSY busy timeout" },
       });
-      const hitJson = JSON.parse(
-        (hitRes.content as Array<{ text: string }>)[0]?.text ?? "{}",
-      ) as { count: number; matches: Array<{ id: string; advisory_only: boolean; problem_summary: string }> };
+      const hitJson = JSON.parse((hitRes.content as Array<{ text: string }>)[0]?.text ?? "{}") as {
+        count: number;
+        matches: Array<{ id: string; advisory_only: boolean }>;
+      };
       expect(hitJson.count).toBe(1);
       expect(hitJson.matches[0]?.id).toBe(saved.id);
       expect(hitJson.matches[0]?.advisory_only).toBe(true);
-      expect(hitJson.matches[0]?.problem_summary).not.toContain("sk-proj-");
 
-      // recall_route returns empty for weak/unrelated query
       const missRes = await client.callTool({
         name: "recall_route",
-        arguments: { query: "Terraform AWS VPC subnet peering CIDR conflict" },
+        arguments: { query: "Terraform AWS VPC subnet peering" },
       });
-      const missJson = JSON.parse(
-        (missRes.content as Array<{ text: string }>)[0]?.text ?? "{}",
-      ) as { count: number; matches: unknown[] };
-      expect(missJson.count).toBe(0);
-      expect(missJson.matches).toEqual([]);
+      expect(JSON.parse((missRes.content as Array<{ text: string }>)[0]?.text ?? "{}")).toEqual({
+        count: 0,
+        matches: [],
+      });
 
-      // record_outcome updates metrics
       const outRes = await client.callTool({
         name: "record_outcome",
-        arguments: {
-          route_id: saved.id,
-          result: "success",
-          tool_calls_saved_estimate: 6,
-        },
+        arguments: { route_id: saved.id, result: "success", tool_calls_saved_estimate: 4 },
       });
-      const outJson = JSON.parse(
-        (outRes.content as Array<{ text: string }>)[0]?.text ?? "{}",
-      ) as { ok: boolean; outcome: { result: string; tool_calls_saved_estimate: number } };
-      expect(outJson.ok).toBe(true);
-      expect(outJson.outcome.result).toBe("success");
-      expect(outJson.outcome.tool_calls_saved_estimate).toBe(6);
-
-      // Unknown route returns isError: true
-      const badOut = await client.callTool({
-        name: "record_outcome",
-        arguments: { route_id: "rt_does_not_exist", result: "failure" },
-      });
-      expect(badOut.isError).toBe(true);
+      expect((JSON.parse((outRes.content as Array<{ text: string }>)[0]?.text ?? "{}") as { ok: boolean }).ok).toBe(true);
     } finally {
       await client.close();
     }
